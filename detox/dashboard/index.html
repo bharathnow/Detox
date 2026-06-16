@@ -1,0 +1,2785 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DETOX - Digital Wellness & Smartphone Addiction Monitoring System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Dark Theme Variables (Calming Forest & Ocean tones) */
+            --bg-base: #0a0f18;
+            --bg-surface: rgba(18, 26, 40, 0.65);
+            --bg-surface-solid: #121a28;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #64748b;
+            
+            --primary: #10b981; /* Calming Emerald Green */
+            --primary-glow: rgba(16, 185, 129, 0.25);
+            --secondary: #3b82f6; /* Ocean Blue */
+            --secondary-glow: rgba(59, 130, 246, 0.25);
+            --accent: #8b5cf6; /* Focus Purple */
+            --accent-glow: rgba(139, 92, 246, 0.25);
+            --danger: #ef4444; /* Warning Red */
+            --danger-glow: rgba(239, 68, 68, 0.25);
+            --warning: #f59e0b; /* Attention Amber */
+            
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --glass-blur: blur(16px);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            /* Light Theme Variables */
+            --bg-base: #f4f6fa;
+            --bg-surface: rgba(255, 255, 255, 0.75);
+            --bg-surface-solid: #ffffff;
+            --border-color: rgba(0, 0, 0, 0.06);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+            
+            --primary: #059669;
+            --primary-glow: rgba(5, 150, 105, 0.15);
+            --secondary: #2563eb;
+            --secondary-glow: rgba(37, 99, 235, 0.15);
+            --accent: #7c3aed;
+            --accent-glow: rgba(124, 58, 237, 0.15);
+            --danger: #dc2626;
+            --danger-glow: rgba(220, 38, 38, 0.15);
+            
+            --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+            --glass-blur: blur(20px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.3s ease;
+        }
+
+        /* Ambient Background Lights */
+        .ambient-light {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(150px);
+            z-index: -1;
+            opacity: 0.15;
+            transition: opacity 0.5s ease;
+        }
+        
+        .ambient-1 {
+            top: -100px;
+            left: -100px;
+            background-color: var(--primary);
+        }
+        
+        .ambient-2 {
+            bottom: 10%,
+            right: -100px;
+            background-color: var(--accent);
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: var(--bg-surface);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Navigation Bar */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(var(--bg-base), 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .logo i {
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-icon {
+            background: var(--border-color);
+            border: 1px solid transparent;
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--text-secondary);
+            transform: scale(1.05);
+        }
+
+        .sos-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px var(--danger-glow);
+            animation: pulse-sos 2s infinite;
+            transition: var(--transition);
+        }
+
+        .sos-btn:hover {
+            transform: scale(1.05);
+            background: #ff5252;
+        }
+
+        /* Layout Main Grid */
+        main {
+            flex: 1;
+            padding: 24px;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+
+        /* Left Side Navigation & Profile Panel */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* User Profile Card */
+        .profile-card {
+            text-align: center;
+            position: relative;
+        }
+
+        .avatar-container {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 16px;
+            position: relative;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 4px;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--bg-surface-solid);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-inner svg {
+            width: 65%;
+            height: 65%;
+            fill: var(--primary);
+        }
+
+        .profile-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-role {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .profile-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .profile-stat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .profile-goals {
+            margin-top: 16px;
+            text-align: left;
+        }
+
+        .profile-goals h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .goal-item {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .goal-item i {
+            color: var(--primary);
+        }
+
+        /* Sidebar Tabs */
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .menu-btn:hover, .menu-btn.active {
+            background: var(--bg-surface);
+            color: var(--primary);
+            box-shadow: inset 3px 0 0 var(--primary);
+        }
+
+        /* Main Dashboard Grid */
+        .dashboard-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Tabs Container */
+        .dashboard-tab {
+            display: none;
+            flex-direction: column;
+            gap: 24px;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .dashboard-tab.active {
+            display: flex;
+        }
+
+        /* Top Row Cards Grid */
+        .top-row-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Screentime Gauge styling */
+        .gauge-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .circular-progress {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0%, var(--border-color) 0%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .circular-progress::before {
+            content: "";
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--bg-surface-solid);
+        }
+
+        .circular-progress-val {
+            position: relative;
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Focus Score Card Styling */
+        .focus-gauge-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .circular-progress-focus {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent) 0%, var(--border-color) 0%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .circular-progress-focus::before {
+            content: "";
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--bg-surface-solid);
+        }
+
+        .circular-progress-val-focus {
+            position: relative;
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Motivational Quote */
+        .quote-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            min-height: 140px;
+        }
+
+        .quote-card blockquote {
+            font-size: 14px;
+            line-height: 1.5;
+            font-style: italic;
+            color: var(--text-primary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .quote-card cite {
+            display: block;
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-style: normal;
+        }
+
+        .quote-refresh-btn {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quote-refresh-btn:hover {
+            color: var(--primary);
+            transform: rotate(180deg);
+        }
+
+        /* Core Feature Grid section */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        /* App usage tracker list */
+        .usage-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .usage-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .app-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 140px;
+        }
+
+        .app-icon-box {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .app-icon-instagram { background: #E1306C; color: white; }
+        .app-icon-youtube { background: #FF0000; color: white; }
+        .app-icon-tiktok { background: #000000; color: white; }
+        .app-icon-reddit { background: #FF4500; color: white; }
+        .app-icon-chrome { background: #4285F4; color: white; }
+
+        .app-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .usage-progress-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar-bg {
+            flex: 1;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 1s ease-out;
+        }
+
+        .progress-bar-fill.warning-fill {
+            background: linear-gradient(90deg, var(--warning), var(--danger));
+        }
+
+        .usage-time {
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .usage-limit-edit {
+            color: var(--text-tertiary);
+            cursor: pointer;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .usage-limit-edit:hover {
+            color: var(--primary);
+        }
+
+        /* Tracker widget styling (water, sleep, mood) */
+        .trackers-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Water Intake Tracker Widget */
+        .water-tracker {
+            position: relative;
+        }
+
+        .water-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+        }
+
+        .bottle-visualizer {
+            width: 60px;
+            height: 100px;
+            border: 3px solid var(--text-secondary);
+            border-radius: 12px 12px 18px 18px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column-reverse;
+        }
+
+        .bottle-visualizer::before {
+            content: "";
+            position: absolute;
+            top: -12px;
+            left: 17px;
+            width: 20px;
+            height: 10px;
+            border: 3px solid var(--text-secondary);
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .water-fill {
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.8), rgba(37, 99, 235, 0.9));
+            transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .water-fill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+        }
+
+        .water-stats {
+            flex: 1;
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-water {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px var(--secondary-glow);
+            transition: var(--transition);
+        }
+
+        .btn-water:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px var(--secondary-glow);
+        }
+
+        /* Mood Tracker Widget */
+        .mood-tracker {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mood-emojis {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .emoji-btn {
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+            font-size: 20px;
+            padding: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-btn:hover, .emoji-btn.selected {
+            background: var(--primary-glow);
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .mood-logs {
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        /* Focus Mode Timer (Tab 2) */
+        .focus-panel {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .focus-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            position: relative;
+        }
+
+        .timer-circle {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            border: 6px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: rgba(0, 0, 0, 0.2);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.4);
+            margin-bottom: 24px;
+        }
+
+        .timer-circle-glow {
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            border: 6px solid transparent;
+            border-top-color: var(--primary);
+            animation: spin 30s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .timer-time {
+            font-family: 'Outfit', sans-serif;
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .timer-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-timer {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 6px 15px var(--primary-glow);
+            transition: var(--transition);
+        }
+
+        .btn-timer:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--primary-glow);
+        }
+
+        .btn-timer-reset {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-timer-reset:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .focus-config-box {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .input-group select, .input-group input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .input-group select:focus, .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .challenge-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .challenge-checkbox:hover {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .challenge-checkbox input {
+            accent-color: var(--primary);
+        }
+
+        /* Meditation & Wellness Page (Tab 3) */
+        .wellness-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        /* Breathing Circle */
+        .breathing-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;
+        }
+
+        .breathing-box {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary) 0%, rgba(16, 185, 129, 0.3) 70%);
+            box-shadow: 0 0 30px var(--primary-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            transition: all 4s ease-in-out;
+            animation: breathe-anim 16s infinite ease-in-out;
+            animation-play-state: paused;
+        }
+
+        .breathing-controls {
+            margin-top: 24px;
+        }
+
+        /* Sleep Tracker Card */
+        .sleep-tracker-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sleep-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Sound player items */
+        .sound-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sound-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .sound-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sound-info i {
+            color: var(--secondary);
+            font-size: 18px;
+        }
+
+        .btn-sound-play {
+            background: var(--border-color);
+            border: none;
+            color: var(--text-primary);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .btn-sound-play:hover, .btn-sound-play.playing {
+            background: var(--secondary);
+            color: white;
+        }
+
+        /* Habit Building & Streaks (Tab 4) */
+        .habit-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .habit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .habit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .habit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.1);
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .habit-item.completed {
+            border-color: var(--primary);
+            background: var(--primary-glow);
+        }
+
+        .habit-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .habit-streak {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--border-color);
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .badge-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+        }
+
+        .badge-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--text-tertiary);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .badge-box.unlocked .badge-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-box.unlocked .badge-icon::after {
+            content: "✓";
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            background: var(--primary);
+            border: 1.5px solid var(--bg-surface-solid);
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .badge-name {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* AI Assistant (Tab 5) */
+        .ai-panel {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 24px;
+            height: 550px;
+        }
+
+        @media (max-width: 900px) {
+            .ai-panel {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: var(--radius-md);
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: var(--bg-surface-solid);
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header i {
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .chat-msg {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .chat-msg.bot {
+            align-self: flex-start;
+            background: var(--bg-surface-solid);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+        }
+
+        .chat-input-row {
+            display: flex;
+            padding: 12px;
+            background: var(--bg-surface-solid);
+            border-top: 1px solid var(--border-color);
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(0,0,0,0.15);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .btn-chat-send {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .btn-chat-send:hover {
+            transform: scale(1.05);
+        }
+
+        /* Community Features (Tab 6) */
+        .community-panel {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .community-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feed-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .post-card {
+            background: var(--bg-surface-solid);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .post-author {
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .post-time {
+            color: var(--text-tertiary);
+        }
+
+        .post-body {
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .post-action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .post-action-btn:hover {
+            color: var(--primary);
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .leaderboard-table th {
+            text-align: left;
+            padding: 8px 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+        }
+
+        .leaderboard-table td {
+            padding: 10px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .leaderboard-table tr.active-user {
+            background: var(--primary-glow);
+            font-weight: bold;
+        }
+
+        /* Emergency SOS Overlay */
+        .overlay-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .sos-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--danger);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            box-shadow: 0 0 30px var(--danger-glow);
+            margin-bottom: 24px;
+            animation: pulse-sos 1.5s infinite;
+        }
+
+        .sos-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .sos-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            max-width: 480px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .btn-sos-exit {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 40px;
+            transition: var(--transition);
+        }
+
+        .btn-sos-exit:hover {
+            background: white;
+            color: black;
+        }
+
+        /* Helper Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes breathe-anim {
+            0%, 100% { transform: scale(1); background-color: var(--primary-glow); }
+            25% { transform: scale(1.3); background-color: var(--primary); } /* Inhale 4s */
+            50% { transform: scale(1.3); } /* Hold 4s */
+            75% { transform: scale(1); background-color: var(--primary-glow); } /* Exhale 4s */
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-sos {
+            0%, 100% { box-shadow: 0 0 15px var(--danger-glow); }
+            50% { box-shadow: 0 0 35px var(--danger); }
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast-box {
+            background: var(--bg-surface-solid);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-light ambient-1"></div>
+    <div class="ambient-light ambient-2"></div>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-shield-cat"></i>
+            Detox <span>APP</span>
+        </div>
+        <div class="nav-controls">
+            <button class="sos-btn" id="sosTrigger">
+                <i class="fa-solid fa-circle-exclamation"></i> SOS BREAK
+            </button>
+            <button class="btn-icon" id="themeToggle" title="Toggle Light/Dark Mode">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main>
+        <!-- Sidebar Navigation & Profile -->
+        <section class="sidebar">
+            <!-- User Profile Card -->
+            <div class="glass-card profile-card">
+                <div class="avatar-container">
+                    <div class="avatar-inner">
+                        <!-- Custom SVG Paw Cat Avatar -->
+                        <svg viewBox="0 0 100 100">
+                            <path d="M50,90 C70,90 85,75 85,50 C85,25 70,10 50,10 C30,10 15,25 15,50 C15,75 30,90 50,90 Z" fill="#1e293b"/>
+                            <!-- Cat Face Elements -->
+                            <path d="M35,28 L30,40 L42,37 Z" fill="#10b981"/>
+                            <path d="M65,28 L70,40 L58,37 Z" fill="#10b981"/>
+                            <circle cx="40" cy="50" r="4" fill="#f8fafc"/>
+                            <circle cx="60" cy="50" r="4" fill="#f8fafc"/>
+                            <path d="M48,58 L52,58 L50,61 Z" fill="#f43f5e"/>
+                            <path d="M45,64 Q50,68 55,64" stroke="#f8fafc" stroke-width="2" fill="none"/>
+                            <!-- Whiskers -->
+                            <line x1="25" y1="58" x2="35" y2="59" stroke="#94a3b8" stroke-width="1.5"/>
+                            <line x1="23" y1="63" x2="33" y2="62" stroke="#94a3b8" stroke-width="1.5"/>
+                            <line x1="75" y1="58" x2="65" y2="59" stroke="#94a3b8" stroke-width="1.5"/>
+                            <line x1="77" y1="63" x2="67" y2="62" stroke="#94a3b8" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="profile-name">Mothukuri Bharath</h3>
+                <p class="profile-role">Digital Wellness Pioneer</p>
+                
+                <div class="profile-stats-grid">
+                    <div class="profile-stat-box">
+                        <span class="stat-value" id="userAge">22</span>
+                        <span class="stat-label">Age</span>
+                    </div>
+                    <div class="profile-stat-box">
+                        <span class="stat-value" id="detoxStreak">14 Days</span>
+                        <span class="stat-label">Streak</span>
+                    </div>
+                </div>
+
+                <div class="profile-goals">
+                    <h4><i class="fa-solid fa-bullseye"></i> Current Goals</h4>
+                    <div class="goal-item"><i class="fa-solid fa-check"></i> Max screen time: 2.5 hrs</div>
+                    <div class="goal-item"><i class="fa-solid fa-check"></i> Min deep work: 3.0 hrs</div>
+                    <div class="goal-item"><i class="fa-solid fa-check"></i> Stay screen-free past 11 PM</div>
+                </div>
+            </div>
+
+            <!-- Tab Menu Selectors -->
+            <div class="sidebar-menu">
+                <button class="menu-btn active" data-tab="tab-dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+                <button class="menu-btn" data-tab="tab-detox">
+                    <i class="fa-solid fa-ban"></i> Digital Detox
+                </button>
+                <button class="menu-btn" data-tab="tab-wellness">
+                    <i class="fa-solid fa-circle-radiation"></i> Wellness Hub
+                </button>
+                <button class="menu-btn" data-tab="tab-habits">
+                    <i class="fa-solid fa-fire"></i> Habits & Streaks
+                </button>
+                <button class="menu-btn" data-tab="tab-ai">
+                    <i class="fa-solid fa-robot"></i> AI Wellness Coach
+                </button>
+                <button class="menu-btn" data-tab="tab-community">
+                    <i class="fa-solid fa-users"></i> Community Pack
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Window -->
+        <section class="dashboard-content">
+            <!-- TAB 1: Core Dashboard -->
+            <div class="dashboard-tab active" id="tab-dashboard">
+                <!-- Top statistics cards -->
+                <div class="top-row-grid">
+                    <!-- Circular Screen Time Gauge -->
+                    <div class="glass-card gauge-card">
+                        <div class="circular-progress" id="screenTimeGauge">
+                            <span class="circular-progress-val" id="screenTimeVal">1.5h</span>
+                        </div>
+                        <div>
+                            <h4 style="font-size: 15px; font-weight: 700;">Screen Time</h4>
+                            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Limit: 2.5 hrs</p>
+                            <button class="btn-water" style="padding: 4px 10px; font-size: 11px; margin-top: 8px; background: var(--border-color); color: var(--text-primary);" onclick="simulateScreenTime()">
+                                +15m Use
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Focus Score Gauge -->
+                    <div class="glass-card focus-gauge-card">
+                        <div class="circular-progress-focus" id="focusScoreGauge">
+                            <span class="circular-progress-val-focus" id="focusScoreVal">85</span>
+                        </div>
+                        <div>
+                            <h4 style="font-size: 15px; font-weight: 700;">Focus Score</h4>
+                            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;" id="focusTier">Optimal</p>
+                            <p style="font-size: 10px; color: var(--text-tertiary); margin-top: 2px;">Based on app limits &amp; unlocks</p>
+                        </div>
+                    </div>
+
+                    <!-- Quote Card -->
+                    <div class="glass-card quote-card">
+                        <blockquote>"Your attention is the most valuable currency you possess. Invest it mindfully."</blockquote>
+                        <cite>— Digital Monk</cite>
+                        <button class="quote-refresh-btn" id="refreshQuote" title="New Quote">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- App Usage & Custom Trackers -->
+                <div class="feature-grid">
+                    <!-- Left: App screen usage analytics list -->
+                    <div class="glass-card">
+                        <h3 class="section-title"><i class="fa-solid fa-mobile-screen-button"></i> Today's App Breakdown</h3>
+                        <div class="usage-list" id="appsUsageList">
+                            <!-- Populated dynamically via script -->
+                        </div>
+                    </div>
+
+                    <!-- Right sidebar trackers -->
+                    <div class="trackers-sidebar">
+                        <!-- Water intake widget -->
+                        <div class="glass-card water-tracker">
+                            <h3 class="section-title" style="margin-bottom: 4px;"><i class="fa-solid fa-glass-water"></i> Water Intake</h3>
+                            <div class="water-container">
+                                <div class="bottle-visualizer">
+                                    <div class="water-fill" id="waterFillLevel"></div>
+                                </div>
+                                <div class="water-stats">
+                                    <h4 style="font-size: 18px; font-weight: 700;" id="waterText">1.2L / 2.5L</h4>
+                                    <p style="font-size: 11px; color: var(--text-secondary);">Target: 8 glasses daily</p>
+                                    <button class="btn-water" id="addWaterBtn">
+                                        <i class="fa-solid fa-plus"></i> Add Glass
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mood tracker widget -->
+                        <div class="glass-card mood-tracker">
+                            <h3 class="section-title" style="margin-bottom: 2px;"><i class="fa-solid fa-heart-pulse"></i> Mood Check-in</h3>
+                            <p style="font-size: 11px; color: var(--text-secondary);">How are you feeling after using your phone?</p>
+                            <div class="mood-emojis">
+                                <button class="emoji-btn" data-mood="calm" title="Calm">🧘</button>
+                                <button class="emoji-btn" data-mood="happy" title="Energetic">⚡</button>
+                                <button class="emoji-btn" data-mood="focused" title="Focused">🎯</button>
+                                <button class="emoji-btn" data-mood="tired" title="Fatigued">💤</button>
+                                <button class="emoji-btn" data-mood="anxious" title="Overstimulated">🤯</button>
+                            </div>
+                            <div class="mood-logs">
+                                <span>Latest Entry:</span>
+                                <span id="latestMoodText">Focused (10 mins ago)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Digital Detox Config & Focus Modes -->
+            <div class="dashboard-tab" id="tab-detox">
+                <div class="focus-panel">
+                    <!-- Focus Timer configuration -->
+                    <div class="glass-card timer-container">
+                        <div class="timer-circle">
+                            <div class="timer-circle-glow" id="timerGlow"></div>
+                            <div class="timer-time" id="timerDisplay">25:00</div>
+                            <div class="timer-label" id="timerState">Pomodoro Mode</div>
+                        </div>
+                        <div class="timer-controls">
+                            <button class="btn-timer" id="startTimerBtn"><i class="fa-solid fa-play"></i> Start Session</button>
+                            <button class="btn-timer-reset" id="resetTimerBtn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                        </div>
+                    </div>
+
+                    <!-- Setting restrictions & targets -->
+                    <div class="glass-card focus-config-box">
+                        <h3 class="section-title"><i class="fa-solid fa-sliders"></i> Focus Shield Setup</h3>
+                        
+                        <div class="input-group">
+                            <label>Distraction Filter Mode</label>
+                            <select id="lockModeSelect">
+                                <option value="hard">Hard Lockout (Redirect to wellness screens)</option>
+                                <option value="soft">Soft Warning Overlay (Take-a-breath trigger)</option>
+                                <option value="grayscale">Dull Black &amp; White mode</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Dopamine Fasting Plans</label>
+                            <select id="detoxPlanSelect">
+                                <option value="light">Standard Work Hours Block (9 AM - 5 PM)</option>
+                                <option value="dopamine">Deep Dopamine Reset Plan (24h Full Fast)</option>
+                                <option value="custom">Social Media Bedtime Freeze (10 PM - 7 AM)</option>
+                            </select>
+                        </div>
+
+                        <h4 style="font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-top: 10px; text-transform: uppercase;">Active Limits</h4>
+                        <div class="challenge-checkbox">
+                            <input type="checkbox" id="blockSocialSwitch" checked>
+                            <span style="font-size: 13px; font-weight: 600;">Lock Social Media during focus sessions</span>
+                        </div>
+                        <div class="challenge-checkbox">
+                            <input type="checkbox" id="blockKeywordSwitch" checked>
+                            <span style="font-size: 13px; font-weight: 600;">Enable Keyword Blocker (e.g. reels, shorts)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Challenges Checklist -->
+                <div class="glass-card">
+                    <h3 class="section-title"><i class="fa-solid fa-trophy"></i> Daily Digital Detox Challenges</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 10px;">
+                        <label class="challenge-checkbox" id="chal1">
+                            <input type="checkbox" onchange="toggleChallenge(this, 10)">
+                            <div>
+                                <strong style="font-size: 13px; display: block;">No Screen during Lunch</strong>
+                                <span style="font-size: 11px; color: var(--text-secondary);">Keep phone in another room while eating (+10 XP)</span>
+                            </div>
+                        </label>
+                        <label class="challenge-checkbox" id="chal2">
+                            <input type="checkbox" onchange="toggleChallenge(this, 15)">
+                            <div>
+                                <strong style="font-size: 13px; display: block;">1 Hour Focus Run</strong>
+                                <span style="font-size: 11px; color: var(--text-secondary);">Run a continuous 60m focus timer (+15 XP)</span>
+                            </div>
+                        </label>
+                        <label class="challenge-checkbox" id="chal3">
+                            <input type="checkbox" onchange="toggleChallenge(this, 20)">
+                            <div>
+                                <strong style="font-size: 13px; display: block;">Notification Zero</strong>
+                                <span style="font-size: 11px; color: var(--text-secondary);">Do not click any notification for 3 hours (+20 XP)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Meditation & Wellness Hub -->
+            <div class="dashboard-tab" id="tab-wellness">
+                <div class="wellness-grid">
+                    <!-- Box Breathing exercise -->
+                    <div class="glass-card breathing-card">
+                        <h3 class="section-title" style="margin-bottom: 20px;"><i class="fa-solid fa-wind"></i> Box Breathing Assistant</h3>
+                        <div class="breathing-box" id="breathNode">Inhale</div>
+                        <div class="breathing-controls">
+                            <button class="btn-timer" id="startBreatheBtn">Start Breathing</button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Stress Level quiz/tracker -->
+                    <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h3 class="section-title"><i class="fa-solid fa-gauge-high"></i> Overstimulation Index</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">Gauge your cognitive load based on current screen habits.</p>
+                            
+                            <div class="input-group" style="margin-bottom: 16px;">
+                                <label style="margin-bottom: 8px;">Rate your mental fatigue (1 - 10)</label>
+                                <input type="range" id="stressSlider" min="1" max="10" value="4" style="accent-color: var(--primary);" oninput="updateStressGauge()">
+                            </div>
+                            
+                            <div id="stressResultBox" style="background: rgba(0,0,0,0.15); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-size: 13px;">
+                                <strong id="stressStatus" style="color: var(--primary);">Minimal Cognitive Load</strong>
+                                <p id="stressTip" style="color: var(--text-secondary); margin-top: 4px;">Your mind feels clear. Ideal state for deep work sessions.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="challenge-checkbox" style="margin-top: 16px;">
+                            <input type="checkbox" id="stretchReminders" checked>
+                            <span style="font-size: 12px; font-weight: 600;">Yoga / Stretch Reminders (Hourly Alert)</span>
+                        </div>
+                    </div>
+
+                    <!-- Guided Relaxing Sounds & Meditation audio player -->
+                    <div class="glass-card sound-card">
+                        <h3 class="section-title"><i class="fa-solid fa-music"></i> Calming Ambient Sounds</h3>
+                        <div class="sound-item">
+                            <div class="sound-info">
+                                <i class="fa-solid fa-cloud-showers-heavy"></i>
+                                <div>
+                                    <strong style="font-size: 13px; display: block;">Cozy Rain</strong>
+                                    <span style="font-size: 11px; color: var(--text-secondary);">Perfect noise filter</span>
+                                </div>
+                            </div>
+                            <button class="btn-sound-play" onclick="toggleSound(this, 'rain')">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                        </div>
+
+                        <div class="sound-item">
+                            <div class="sound-info">
+                                <i class="fa-solid fa-tree"></i>
+                                <div>
+                                    <strong style="font-size: 13px; display: block;">Deep Forest Whispers</strong>
+                                    <span style="font-size: 11px; color: var(--text-secondary);">Calm and peaceful</span>
+                                </div>
+                            </div>
+                            <button class="btn-sound-play" onclick="toggleSound(this, 'forest')">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="sound-item">
+                            <div class="sound-info">
+                                <i class="fa-solid fa-wave-square"></i>
+                                <div>
+                                    <strong style="font-size: 13px; display: block;">Theta Wave Generator</strong>
+                                    <span style="font-size: 11px; color: var(--text-secondary);">Enhanced neural focus</span>
+                                </div>
+                            </div>
+                            <button class="btn-sound-play" onclick="toggleSound(this, 'waves')">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sleep tracker logger -->
+                <div class="glass-card sleep-tracker-card">
+                    <h3 class="section-title"><i class="fa-solid fa-moon"></i> Rest &amp; Sleep Tracker</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                        <div class="input-group">
+                            <label>Bedtime last night</label>
+                            <input type="time" id="bedtimeInput" value="23:00">
+                        </div>
+                        <div class="input-group">
+                            <label>Wake-up time today</label>
+                            <input type="time" id="wakeInput" value="07:00">
+                        </div>
+                        <div class="input-group">
+                            <label>Sleep Quality Rating</label>
+                            <select id="sleepQuality">
+                                <option value="5">Excellent (Feel fully refreshed)</option>
+                                <option value="4" selected>Good (Minor fatigue)</option>
+                                <option value="3">Average (Decent rest)</option>
+                                <option value="2">Poor (Tired and sluggish)</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; align-items: flex-end;">
+                            <button class="btn-timer" style="width: 100%;" onclick="logSleepSession()">
+                                Log Sleep
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Habit Tracker & Streak Achievements -->
+            <div class="dashboard-tab" id="tab-habits">
+                <div class="habit-grid">
+                    <!-- Create custom habits & daily checklist -->
+                    <div class="glass-card" style="display: flex; flex-direction: column; gap: 18px;">
+                        <div>
+                            <h3 class="section-title"><i class="fa-solid fa-list-check"></i> Habit Building Workspace</h3>
+                            <p style="font-size: 12px; color: var(--text-secondary);">Custom habits to build a mindful relationship with screens.</p>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="newHabitInput" class="chat-input" placeholder="e.g. Read 20 pages of a book" style="border-radius: 10px; background: rgba(0,0,0,0.15);">
+                            <button class="btn-timer" style="padding: 10px 20px; border-radius: 10px;" onclick="addCustomHabit()">Add</button>
+                        </div>
+
+                        <div class="habit-list" id="habitsListContainer">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Achievements, badges and stats review -->
+                    <div class="glass-card">
+                        <h3 class="section-title"><i class="fa-solid fa-award"></i> Badge Showcase</h3>
+                        <p style="font-size: 12px; color: var(--text-secondary);">Collect badges as you progress in your digital cleanse.</p>
+                        
+                        <div class="badge-grid">
+                            <div class="badge-box unlocked" title="Focus Mode starter badge">
+                                <div class="badge-icon"><i class="fa-solid fa-bolt"></i></div>
+                                <span class="badge-name">Focus Novice</span>
+                            </div>
+                            <div class="badge-box unlocked" title="Log water daily for 3 days">
+                                <div class="badge-icon"><i class="fa-solid fa-faucet-drip"></i></div>
+                                <span class="badge-name">Hydration</span>
+                            </div>
+                            <div class="badge-box" id="badgeSlayer" title="Keep social media usage under 30m in a day">
+                                <div class="badge-icon"><i class="fa-solid fa-eye-slash"></i></div>
+                                <span class="badge-name">Social Slayer</span>
+                            </div>
+                            <div class="badge-box" id="badgeMonk" title="Reach a 15-day digital detox streak">
+                                <div class="badge-icon"><i class="fa-solid fa-brain"></i></div>
+                                <span class="badge-name">Digital Monk</span>
+                            </div>
+                        </div>
+
+                        <h3 class="section-title" style="margin-top: 30px;"><i class="fa-solid fa-chart-column"></i> Weekly Screentime Trend</h3>
+                        <div style="height: 140px; margin-top: 10px;" id="chartContainer">
+                            <!-- Lightweight Custom SVG Weekly Chart -->
+                            <svg viewBox="0 0 350 140" style="width: 100%; height: 100%;">
+                                <line x1="20" y1="120" x2="330" y2="120" stroke="var(--border-color)" stroke-width="2"/>
+                                <!-- Bar 1 -->
+                                <rect x="35" y="40" width="22" height="80" rx="3" fill="var(--secondary)" opacity="0.6"/>
+                                <text x="46" y="135" font-size="10" fill="var(--text-secondary)" text-anchor="middle">Mon</text>
+                                <!-- Bar 2 -->
+                                <rect x="80" y="30" width="22" height="90" rx="3" fill="var(--secondary)" opacity="0.6"/>
+                                <text x="91" y="135" font-size="10" fill="var(--text-secondary)" text-anchor="middle">Tue</text>
+                                <!-- Bar 3 -->
+                                <rect x="125" y="70" width="22" height="50" rx="3" fill="var(--secondary)" opacity="0.6"/>
+                                <text x="136" y="135" font-size="10" fill="var(--text-secondary)" text-anchor="middle">Wed</text>
+                                <!-- Bar 4 -->
+                                <rect x="170" y="50" width="22" height="70" rx="3" fill="var(--secondary)" opacity="0.6"/>
+                                <text x="181" y="135" font-size="10" fill="var(--text-secondary)" text-anchor="middle">Thu</text>
+                                <!-- Bar 5 (Today - highlighted green) -->
+                                <rect x="215" y="60" width="22" height="60" rx="3" fill="var(--primary)" id="chartTodayBar"/>
+                                <text x="226" y="135" font-size="10" fill="var(--primary)" font-weight="700" text-anchor="middle">Fri</text>
+                                <!-- Bar 6 -->
+                                <rect x="260" y="90" width="22" height="30" rx="3" fill="var(--border-color)"/>
+                                <text x="271" y="135" font-size="10" fill="var(--text-tertiary)" text-anchor="middle">Sat</text>
+                                <!-- Bar 7 -->
+                                <rect x="305" y="80" width="22" height="40" rx="3" fill="var(--border-color)"/>
+                                <text x="316" y="135" font-size="10" fill="var(--text-tertiary)" text-anchor="middle">Sun</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: AI wellness assistant chatbot -->
+            <div class="dashboard-tab" id="tab-ai">
+                <div class="ai-panel">
+                    <!-- Chat window -->
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <i class="fa-solid fa-robot"></i>
+                            <div>
+                                <strong style="font-size: 14px; display: block;">DETOX AI Wellness Advisor</strong>
+                                <span style="font-size: 11px; color: var(--primary);">Active &bull; Heuristics Engine ready</span>
+                            </div>
+                        </div>
+                        <div class="chat-messages" id="chatMessageContainer">
+                            <div class="chat-msg bot">
+                                Hello Mothukuri Bharath! I am your AI Wellness Advisor. I monitor your daily screentime summary, sleep pattern, and focus scores to generate customized suggestions.
+                                <br><br>
+                                Feel free to ask:
+                                <br>
+                                • "Generate a customized 3-day dopamine detox plan"
+                                <br>
+                                • "How can I reduce social media scrolling?"
+                                <br>
+                                • "Show me focus strategies to improve sleep score"
+                            </div>
+                        </div>
+                        <div class="chat-input-row">
+                            <input type="text" id="chatInput" class="chat-input" placeholder="Ask AI helper something...">
+                            <button class="btn-chat-send" id="sendChatBtn">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- AI insights sidebar -->
+                    <div class="glass-card" style="display: flex; flex-direction: column; gap: 16px;">
+                        <h4 style="font-size: 14px; font-weight: 700; color: var(--text-primary);"><i class="fa-solid fa-lightbulb" style="color: var(--warning);"></i> Smart Reminders</h4>
+                        <div style="font-size: 12px; line-height: 1.4; display: flex; flex-direction: column; gap: 10px;">
+                            <div style="background: rgba(245, 158, 11, 0.1); border-left: 3px solid var(--warning); padding: 10px; border-radius: 4px;">
+                                <strong>Late-night scrolling alert</strong>
+                                <p style="color: var(--text-secondary); margin-top: 2px;">Your app logs show 45m screen time after 11 PM. This degrades sleep score.</p>
+                            </div>
+                            <div style="background: rgba(16, 185, 129, 0.1); border-left: 3px solid var(--primary); padding: 10px; border-radius: 4px;">
+                                <strong>Excellent Focus Score!</strong>
+                                <p style="color: var(--text-secondary); margin-top: 2px;">You've completed 3 focus cycles today. Cognitive efficiency is high.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: Community & support -->
+            <div class="dashboard-tab" id="tab-community">
+                <div class="community-panel">
+                    <!-- Left: Anonymous Support feed -->
+                    <div class="feed-container">
+                        <div class="glass-card" style="display: flex; flex-direction: column; gap: 12px;">
+                            <h3 style="font-size: 15px; font-weight: 700;">Share an Anonymous Progress Update</h3>
+                            <textarea id="anonymousPostText" class="chat-input" style="height: 80px; border-radius: 10px; resize: none; padding: 10px;" placeholder="Write encouragement, tips, or milestones..."></textarea>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 11px; color: var(--text-tertiary);"><i class="fa-solid fa-user-secret"></i> Posting anonymously to community feed</span>
+                                <button class="btn-timer" style="padding: 8px 20px; font-size: 12px;" onclick="publishPost()">Post Update</button>
+                            </div>
+                        </div>
+
+                        <!-- Posts feed list -->
+                        <div id="postsFeedContainer" style="display: flex; flex-direction: column; gap: 16px;">
+                            <!-- Mock Post 1 -->
+                            <div class="post-card">
+                                <div class="post-header">
+                                    <span class="post-author"><i class="fa-solid fa-paw" style="color: var(--primary);"></i> Anonymous Warrior</span>
+                                    <span class="post-time">2 hours ago</span>
+                                </div>
+                                <p class="post-body">Successfully did a full 24-hour digital fast yesterday. The first few hours were tough, but I read half a book and slept for a solid 8.5 hours. It really resets the brain!</p>
+                                <div class="post-actions">
+                                    <button class="post-action-btn" onclick="likePost(this)"><i class="fa-regular fa-thumbs-up"></i> 14 Claps</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Mock Post 2 -->
+                            <div class="post-card">
+                                <div class="post-header">
+                                    <span class="post-author"><i class="fa-solid fa-cat" style="color: var(--secondary);"></i> Mindful Cheetah</span>
+                                    <span class="post-time">5 hours ago</span>
+                                </div>
+                                <p class="post-body">Using the box-breathing timer every time I feel the urge to open Instagram. My screen time is down by 40% already. Try it!</p>
+                                <div class="post-actions">
+                                    <button class="post-action-btn" onclick="likePost(this)"><i class="fa-regular fa-thumbs-up"></i> 22 Claps</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Leaderboard & Emergency info -->
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <div class="glass-card">
+                            <h3 class="section-title"><i class="fa-solid fa-ranking-star"></i> Pack Leaderboard</h3>
+                            <table class="leaderboard-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>User</th>
+                                        <th>Focus Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>🧘 MindfulMonk</td>
+                                        <td>42.5h</td>
+                                    </tr>
+                                    <tr class="active-user">
+                                        <td>2</td>
+                                        <td>🐾 Bharath (You)</td>
+                                        <td id="leaderboardUserTime">38.0h</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>⚡ NeonFox</td>
+                                        <td>31.2h</td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td>🌊 FlowState</td>
+                                        <td>28.5h</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Emergency Contacts and Helplines -->
+                        <div class="glass-card" style="border-color: var(--danger-glow);">
+                            <h3 class="section-title" style="color: var(--danger);"><i class="fa-solid fa-circle-info"></i> Support Helplines</h3>
+                            <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;">If you are feeling overwhelmed, talk to someone.</p>
+                            
+                            <div style="font-size: 12px; display: flex; flex-direction: column; gap: 8px;">
+                                <div style="background: rgba(255,255,255,0.03); padding: 8px; border-radius: 6px;">
+                                    <strong>Mental Health Line (India)</strong>
+                                    <p style="color: var(--primary); font-weight: 700; margin-top: 2px;">9152987821</p>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.03); padding: 8px; border-radius: 6px;">
+                                    <strong>National Helpline</strong>
+                                    <p style="color: var(--primary); font-weight: 700; margin-top: 2px;">112</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Emergency SOS Overlay Screen -->
+    <div class="overlay-screen" id="sosOverlay">
+        <div class="sos-icon">
+            <i class="fa-solid fa-wind"></i>
+        </div>
+        <h2 class="sos-title">DIGITAL DETOX OVERLOAD</h2>
+        <p class="sos-subtitle">Your brain is experiencing high stimulation. Let's do a quick breathing cycle to restore neural balance. All apps have been locked for the next 15 seconds.</p>
+        
+        <div class="breathing-box" id="sosBreathNode" style="width: 160px; height: 160px; font-size: 20px;">Inhale</div>
+        
+        <button class="btn-sos-exit" id="exitSosBtn" disabled>Lock Active (10s)</button>
+    </div>
+
+    <!-- Toast message stack container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Data Structures & State Management
+        let state = {
+            screenTime: 105, // in minutes (1h 45m)
+            screenTimeLimit: 150, // in minutes (2.5h)
+            focusScore: 85,
+            waterIntake: 1200, // in ml
+            waterGoal: 2500, // in ml
+            detoxStreak: 14,
+            streakLoggedToday: false,
+            focusTimeCompleted: 38.0, // hours
+            habits: [
+                { id: 1, title: "Yoga stretching session (10m)", completed: false, streak: 5 },
+                { id: 2, title: "No screens 30 mins after waking up", completed: true, streak: 12 },
+                { id: 3, title: "Log water intake regularly", completed: false, streak: 8 }
+            ],
+            appsUsage: [
+                { id: 'instagram', name: 'Instagram', timeUsed: 45, timeLimit: 60, iconClass: 'fa-instagram app-icon-instagram' },
+                { id: 'youtube', name: 'YouTube Shorts', timeUsed: 30, timeLimit: 45, iconClass: 'fa-youtube app-icon-youtube' },
+                { id: 'tiktok', name: 'TikTok Feed', timeUsed: 15, timeLimit: 30, iconClass: 'fa-tiktok app-icon-tiktok' },
+                { id: 'reddit', name: 'Reddit scroll', timeUsed: 10, timeLimit: 20, iconClass: 'fa-reddit app-icon-reddit' }
+            ]
+        };
+
+        // Load persisted state if exists
+        if(localStorage.getItem('detox_state')) {
+            try {
+                state = JSON.parse(localStorage.getItem('detox_state'));
+            } catch(e) {
+                console.error("Error reading storage, resetting state", e);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('detox_state', JSON.stringify(state));
+        }
+
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const sidebarMenu = document.querySelector('.sidebar-menu');
+        const menuButtons = document.querySelectorAll('.menu-btn');
+        const tabs = document.querySelectorAll('.dashboard-tab');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // Theme switching logic
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            themeToggle.innerHTML = newTheme === 'dark' ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+            showToast(`<i class="fa-solid fa-circle-half-stroke"></i> Switched to ${newTheme} mode`);
+        });
+
+        // Tabs Routing navigation logic
+        sidebarMenu.addEventListener('click', (e) => {
+            const btn = e.target.closest('.menu-btn');
+            if (!btn) return;
+            
+            menuButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const tabId = btn.getAttribute('data-tab');
+            tabs.forEach(tab => {
+                if (tab.id === tabId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+        });
+
+        // Toast notifications utility
+        function showToast(message) {
+            const box = document.createElement('div');
+            box.className = 'toast-box';
+            box.innerHTML = message;
+            toastContainer.appendChild(box);
+            setTimeout(() => {
+                box.style.opacity = '0';
+                box.style.transform = 'translateY(10px)';
+                setTimeout(() => box.remove(), 300);
+            }, 3500);
+        }
+
+        // Render dashboard statistics gauges
+        function renderGauges() {
+            // Screentime ring
+            const pct = Math.min((state.screenTime / state.screenTimeLimit) * 100, 100);
+            const gauge = document.getElementById('screenTimeGauge');
+            const color = pct >= 90 ? 'var(--danger)' : pct >= 70 ? 'var(--warning)' : 'var(--primary)';
+            gauge.style.background = `conic-gradient(${color} ${pct}%, var(--border-color) ${pct}%)`;
+            
+            const hours = Math.floor(state.screenTime / 60);
+            const mins = state.screenTime % 60;
+            document.getElementById('screenTimeVal').innerText = `${hours}h ${mins}m`;
+
+            // Focus score ring
+            const focusGauge = document.getElementById('focusScoreGauge');
+            const scorePct = state.focusScore;
+            const focusColor = scorePct >= 80 ? 'var(--primary)' : scorePct >= 50 ? 'var(--warning)' : 'var(--danger)';
+            focusGauge.style.background = `conic-gradient(${focusColor} ${scorePct}%, var(--border-color) ${scorePct}%)`;
+            document.getElementById('focusScoreVal').innerText = scorePct;
+
+            const tierText = scorePct >= 85 ? 'Optimal' : scorePct >= 70 ? 'Balanced' : scorePct >= 50 ? 'Fatigued' : 'Addicted';
+            document.getElementById('focusTier').innerText = tierText;
+            document.getElementById('focusTier').style.color = focusColor;
+        }
+
+        // Simulate app screentime addition
+        function simulateScreenTime() {
+            state.screenTime += 15;
+            // Add usage to a random app
+            const randAppIndex = Math.floor(Math.random() * state.appsUsage.length);
+            state.appsUsage[randAppIndex].timeUsed += 15;
+            
+            // Adjust focus score based on limits
+            if (state.screenTime > state.screenTimeLimit) {
+                state.focusScore = Math.max(state.focusScore - 5, 20);
+            } else {
+                state.focusScore = Math.max(state.focusScore - 1, 30);
+            }
+            
+            saveState();
+            renderGauges();
+            renderAppsBreakdown();
+            showToast(`<i class="fa-solid fa-circle-play"></i> Usage Logged: +15m on ${state.appsUsage[randAppIndex].name}`);
+        }
+
+        // Render Apps Usage Breakdown list
+        function renderAppsBreakdown() {
+            const list = document.getElementById('appsUsageList');
+            list.innerHTML = '';
+            
+            state.appsUsage.forEach(app => {
+                const pct = Math.min((app.timeUsed / app.timeLimit) * 100, 100);
+                const isOverLimit = app.timeUsed > app.timeLimit;
+                
+                const item = document.createElement('div');
+                item.className = 'usage-item';
+                item.innerHTML = `
+                    <div class="app-info">
+                        <div class="app-icon-box">
+                            <i class="fa-brands ${app.iconClass}"></i>
+                        </div>
+                        <span class="app-name">${app.name}</span>
+                    </div>
+                    <div class="usage-progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill ${isOverLimit ? 'warning-fill' : ''}" style="width: ${pct}%"></div>
+                        </div>
+                        <span class="usage-time ${isOverLimit ? 'warning-text' : ''}">${app.timeUsed}m / ${app.timeLimit}m</span>
+                    </div>
+                    <span class="usage-limit-edit" onclick="changeAppLimit('${app.id}')"><i class="fa-solid fa-pen"></i></span>
+                `;
+                list.appendChild(item);
+            });
+            
+            // Check achievement locks
+            checkBadges();
+        }
+
+        function changeAppLimit(appId) {
+            const app = state.appsUsage.find(a => a.id === appId);
+            if (!app) return;
+            const newLimitStr = prompt(`Set new daily limit (in minutes) for ${app.name}:`, app.timeLimit);
+            if (newLimitStr === null) return;
+            const newLimit = parseInt(newLimitStr);
+            if (isNaN(newLimit) || newLimit <= 0) {
+                alert("Please enter a valid positive number.");
+                return;
+            }
+            app.timeLimit = newLimit;
+            saveState();
+            renderAppsBreakdown();
+            renderGauges();
+            showToast(`<i class="fa-solid fa-clock"></i> Updated limit for ${app.name} to ${newLimit}m`);
+        }
+
+        // Water Intake logic
+        const addWaterBtn = document.getElementById('addWaterBtn');
+        const waterFillLevel = document.getElementById('waterFillLevel');
+        const waterText = document.getElementById('waterText');
+
+        function renderWater() {
+            const pct = Math.min((state.waterIntake / state.waterGoal) * 100, 100);
+            waterFillLevel.style.height = `${pct}%`;
+            waterText.innerText = `${(state.waterIntake / 1000).toFixed(1)}L / ${(state.waterGoal / 1000).toFixed(1)}L`;
+        }
+
+        addWaterBtn.addEventListener('click', () => {
+            state.waterIntake = Math.min(state.waterIntake + 250, 4000);
+            saveState();
+            renderWater();
+            showToast(`<i class="fa-solid fa-faucet-drip"></i> Logged 250ml water (+1 glass)`);
+        });
+
+        // Mood selection logic
+        const emojiBtns = document.querySelectorAll('.emoji-btn');
+        const latestMoodText = document.getElementById('latestMoodText');
+
+        emojiBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                emojiBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                const mood = btn.getAttribute('data-mood');
+                latestMoodText.innerText = `${btn.innerText} Just logged now`;
+                
+                // Impact focus score based on logged mood
+                if (mood === 'calm' || mood === 'focused') {
+                    state.focusScore = Math.min(state.focusScore + 3, 100);
+                } else if (mood === 'anxious' || mood === 'tired') {
+                    state.focusScore = Math.max(state.focusScore - 2, 20);
+                }
+                
+                saveState();
+                renderGauges();
+                showToast(`<i class="fa-solid fa-heart"></i> Feeling ${mood} today. Logged successfully.`);
+            });
+        });
+
+        // Focus Pomodoro Timer logic
+        const startTimerBtn = document.getElementById('startTimerBtn');
+        const resetTimerBtn = document.getElementById('resetTimerBtn');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerState = document.getElementById('timerState');
+        const timerGlow = document.getElementById('timerGlow');
+
+        let timerInterval = null;
+        let timeRemaining = 25 * 60; // 25 mins
+        let isTimerRunning = false;
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            timerDisplay.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        startTimerBtn.addEventListener('click', () => {
+            if (isTimerRunning) {
+                // Pause timer
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                startTimerBtn.innerHTML = '<i class="fa-solid fa-play"></i> Resume Session';
+                timerGlow.style.animationPlayState = 'paused';
+                showToast(`<i class="fa-solid fa-pause"></i> Timer paused`);
+            } else {
+                // Start timer
+                isTimerRunning = true;
+                startTimerBtn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause Session';
+                timerGlow.style.animationPlayState = 'running';
+                showToast(`<i class="fa-solid fa-play"></i> Deep work timer started`);
+                
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                    
+                    if (timeRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        isTimerRunning = false;
+                        timeRemaining = 25 * 60;
+                        updateTimerDisplay();
+                        startTimerBtn.innerHTML = '<i class="fa-solid fa-play"></i> Start Session';
+                        timerGlow.style.animationPlayState = 'paused';
+                        
+                        // Increment streaks and stats
+                        state.focusTimeCompleted += 0.5; // add 30 mins
+                        state.focusScore = Math.min(state.focusScore + 8, 100);
+                        saveState();
+                        renderGauges();
+                        
+                        // Update leaderboard display
+                        document.getElementById('leaderboardUserTime').innerText = `${state.focusTimeCompleted.toFixed(1)}h`;
+                        
+                        showToast(`<i class="fa-solid fa-circle-check"></i> Great job! Completed focus session! (+8 Focus Score)`);
+                        // play dummy audio buzz
+                        try {
+                            const context = new (window.AudioContext || window.webkitAudioContext)();
+                            const osc = context.createOscillator();
+                            osc.connect(context.destination);
+                            osc.frequency.setValueAtTime(600, context.currentTime);
+                            osc.start();
+                            osc.stop(context.currentTime + 0.4);
+                        } catch(e){}
+                    }
+                }, 1000);
+            }
+        });
+
+        resetTimerBtn.addEventListener('click', () => {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timeRemaining = 25 * 60;
+            updateTimerDisplay();
+            startTimerBtn.innerHTML = '<i class="fa-solid fa-play"></i> Start Session';
+            timerGlow.style.animationPlayState = 'paused';
+            showToast(`<i class="fa-solid fa-rotate-left"></i> Timer reset to 25 mins`);
+        });
+
+        // Breathing assistant script
+        const startBreatheBtn = document.getElementById('startBreatheBtn');
+        const breathNode = document.getElementById('breathNode');
+        let breathingInterval = null;
+        let isBreathingRunning = false;
+
+        startBreatheBtn.addEventListener('click', () => {
+            if (isBreathingRunning) {
+                // Stop breathing cycle
+                clearInterval(breathingInterval);
+                isBreathingRunning = false;
+                startBreatheBtn.innerText = 'Start Breathing';
+                breathNode.style.animationPlayState = 'paused';
+                breathNode.innerText = 'Inhale';
+                showToast('<i class="fa-solid fa-wind"></i> Breathing cycle paused');
+            } else {
+                isBreathingRunning = true;
+                startBreatheBtn.innerText = 'Pause Breathing';
+                breathNode.style.animationPlayState = 'running';
+                
+                let phase = 0; // 0 = Inhale, 1 = Hold, 2 = Exhale, 3 = Hold
+                const phases = ["Inhale", "Hold", "Exhale", "Hold"];
+                
+                breathNode.innerText = phases[phase];
+                
+                breathingInterval = setInterval(() => {
+                    phase = (phase + 1) % 4;
+                    breathNode.innerText = phases[phase];
+                    
+                    // Simple feedback on phase
+                    if (phase === 0) {
+                        showToast('<i class="fa-solid fa-lungs"></i> Breath: Inhale deep...');
+                    }
+                }, 4000); // 4-second box-breathing cycle intervals
+            }
+        });
+
+        // Sound Player simulation
+        let audioPlayers = {};
+        function toggleSound(btn, soundType) {
+            const isPlaying = btn.classList.contains('playing');
+            
+            // stop all other active sound states
+            document.querySelectorAll('.btn-sound-play').forEach(b => {
+                b.classList.remove('playing');
+                b.innerHTML = '<i class="fa-solid fa-play"></i>';
+            });
+            
+            if (isPlaying) {
+                // stop audio synthesis if it exists
+                if (audioPlayers[soundType]) {
+                    audioPlayers[soundType].stop();
+                    delete audioPlayers[soundType];
+                }
+                showToast(`<i class="fa-solid fa-volume-xmark"></i> Sound muted`);
+            } else {
+                btn.classList.add('playing');
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                
+                // Synthesize peaceful sound using Web Audio API
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const bufferSize = 2 * ctx.sampleRate,
+                    noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate),
+                    output = noiseBuffer.getChannelData(0);
+                    
+                    // Fill white/pink noise buffer
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = Math.random() * 2 - 1;
+                    }
+                    
+                    const whiteNoise = ctx.createBufferSource();
+                    whiteNoise.buffer = noiseBuffer;
+                    whiteNoise.loop = true;
+                    
+                    // Filter setup based on sound type
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    
+                    if (soundType === 'rain') {
+                        filter.frequency.value = 1000;
+                    } else if (soundType === 'forest') {
+                        filter.frequency.value = 450;
+                    } else {
+                        // Waves/theta generator
+                        filter.frequency.value = 180;
+                    }
+                    
+                    whiteNoise.connect(filter);
+                    filter.connect(ctx.destination);
+                    whiteNoise.start();
+                    
+                    audioPlayers[soundType] = {
+                        stop: () => {
+                            whiteNoise.stop();
+                            ctx.close();
+                        }
+                    };
+                    showToast(`<i class="fa-solid fa-volume-high"></i> Synthesizing calming ${soundType} ambience`);
+                } catch(e) {
+                    console.error("Audio Context not supported", e);
+                    showToast(`<i class="fa-solid fa-music"></i> Playing mock ${soundType} soundtrack`);
+                }
+            }
+        }
+
+        // Stress quiz and fatigue slider trigger
+        function updateStressGauge() {
+            const val = parseInt(document.getElementById('stressSlider').value);
+            const status = document.getElementById('stressStatus');
+            const tip = document.getElementById('stressTip');
+            const box = document.getElementById('stressResultBox');
+
+            if (val <= 3) {
+                status.innerText = 'Minimal Cognitive Load';
+                status.style.color = 'var(--primary)';
+                tip.innerText = 'Your mind feels clear. Ideal state for deep work sessions.';
+                box.style.borderColor = 'var(--primary-glow)';
+            } else if (val <= 7) {
+                status.innerText = 'Moderate Stress Index';
+                status.style.color = 'var(--warning)';
+                tip.innerText = 'Sensory processing is medium. Consider a 5-minute breathing break.';
+                box.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+            } else {
+                status.innerText = 'High Stimulation Burnout';
+                status.style.color = 'var(--danger)';
+                tip.innerText = 'Warning: Neural fatigue is high. Press SOS Break to restore capacity.';
+                box.style.borderColor = 'var(--danger-glow)';
+            }
+        }
+
+        // Log Sleep Session diary
+        function logSleepSession() {
+            const quality = document.getElementById('sleepQuality').value;
+            const bedtime = document.getElementById('bedtimeInput').value;
+            const wake = document.getElementById('wakeInput').value;
+            
+            state.focusScore = Math.min(state.focusScore + parseInt(quality), 100);
+            saveState();
+            renderGauges();
+            
+            showToast(`<i class="fa-solid fa-bed"></i> Sleep Logged: ${bedtime} to ${wake} (Quality: ${quality}/5)`);
+        }
+
+        // Habit building workspace functions
+        function renderHabits() {
+            const container = document.getElementById('habitsListContainer');
+            container.innerHTML = '';
+            
+            state.habits.forEach(habit => {
+                const item = document.createElement('div');
+                item.className = `habit-item ${habit.completed ? 'completed' : ''}`;
+                item.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <input type="checkbox" ${habit.completed ? 'checked' : ''} onchange="toggleHabit(${habit.id})">
+                        <span class="habit-title" style="text-decoration: ${habit.completed ? 'line-through' : 'none'};">${habit.title}</span>
+                    </div>
+                    <span class="habit-streak"><i class="fa-solid fa-fire" style="color: var(--warning);"></i> ${habit.streak}d</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleHabit(id) {
+            const habit = state.habits.find(h => h.id === id);
+            if (!habit) return;
+            habit.completed = !habit.completed;
+            if (habit.completed) {
+                habit.streak++;
+                state.focusScore = Math.min(state.focusScore + 2, 100);
+            } else {
+                habit.streak = Math.max(0, habit.streak - 1);
+            }
+            saveState();
+            renderHabits();
+            renderGauges();
+            showToast(`<i class="fa-solid fa-fire-flame-curved"></i> Habit update logged`);
+        }
+
+        function addCustomHabit() {
+            const input = document.getElementById('newHabitInput');
+            const title = input.value.trim();
+            if (!title) return;
+            
+            const newHabit = {
+                id: Date.now(),
+                title: title,
+                completed: false,
+                streak: 0
+            };
+            
+            state.habits.push(newHabit);
+            saveState();
+            renderHabits();
+            input.value = '';
+            showToast(`<i class="fa-solid fa-plus"></i> Added custom habit: ${title}`);
+        }
+
+        // Badge unlock conditions checker
+        function checkBadges() {
+            const slayer = document.getElementById('badgeSlayer');
+            const monk = document.getElementById('badgeMonk');
+            
+            // Social Media limit check
+            const instApp = state.appsUsage.find(a => a.id === 'instagram');
+            if (instApp && instApp.timeUsed < 30) {
+                slayer.classList.add('unlocked');
+            } else {
+                slayer.classList.remove('unlocked');
+            }
+
+            // Streak check
+            if (state.detoxStreak >= 15) {
+                monk.classList.add('unlocked');
+            } else {
+                monk.classList.remove('unlocked');
+            }
+        }
+
+        // Daily Challenge toggler
+        function toggleChallenge(checkbox, xp) {
+            if (checkbox.checked) {
+                state.focusScore = Math.min(state.focusScore + 5, 100);
+                showToast(`<i class="fa-solid fa-medal" style="color: var(--warning);"></i> Challenge completed! Earned ${xp} XP (+5 Focus Score)`);
+            } else {
+                state.focusScore = Math.max(state.focusScore - 5, 30);
+            }
+            saveState();
+            renderGauges();
+        }
+
+        // AI Assistant chat logic
+        const chatInput = document.getElementById('chatInput');
+        const sendChatBtn = document.getElementById('sendChatBtn');
+        const chatMessageContainer = document.getElementById('chatMessageContainer');
+
+        function appendChatMessage(sender, message) {
+            const msg = document.createElement('div');
+            msg.className = `chat-msg ${sender}`;
+            msg.innerHTML = message;
+            chatMessageContainer.appendChild(msg);
+            chatMessageContainer.scrollTop = chatMessageContainer.scrollHeight;
+        }
+
+        sendChatBtn.addEventListener('click', handleChatSubmit);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleChatSubmit();
+        });
+
+        function handleChatSubmit() {
+            const query = chatInput.value.trim();
+            if (!query) return;
+            
+            appendChatMessage('user', query);
+            chatInput.value = '';
+            
+            // Response delay simulation
+            setTimeout(() => {
+                const response = getAIResponse(query);
+                appendChatMessage('bot', response);
+            }, 1000);
+        }
+
+        function getAIResponse(query) {
+            const lowerQuery = query.toLowerCase();
+            
+            if (lowerQuery.includes('detox plan') || lowerQuery.includes('plan')) {
+                return `Here is your <strong>Personalized 3-Day Dopamine Detox Schedule</strong> tailored for Mothukuri Bharath:
+                <br><br>
+                <strong>Day 1 (Awareness):</strong> Limit social media strictly to 15 mins. No screen usage past 10 PM. Perform 2 Box Breathing cycles when stress levels spike.
+                <br>
+                <strong>Day 2 (Reset):</strong> Enable grayscale mode on your phone. Put distracting devices in focus locker for 3 hours. Take a 15-minute walk.
+                <br>
+                <strong>Day 3 (Integration):</strong> Re-introduce useful apps with hard limits. Use widgets for tracking. Read a book during breaks.`;
+            }
+            
+            if (lowerQuery.includes('social') || lowerQuery.includes('instagram') || lowerQuery.includes('reduce')) {
+                return `To reduce social scrolling, try these behavioral hacks:
+                <br>
+                1. <strong>Turn on Grayscale:</strong> Making the layout boring blocks dopamine loops.
+                2. <strong>Add App Friction:</strong> Increase warning times on Detox overlays (e.g. set proceed button lock to 15s).
+                3. <strong>Use Breathing Checks:</strong> Pause and breath before mindlessly launching social apps.`;
+            }
+            
+            if (lowerQuery.includes('sleep') || lowerQuery.includes('night')) {
+                return `Your sleep log is critical to your focus score of ${state.focusScore}. 
+                <br><br>
+                I suggest creating a custom habit: <i>"No phone in bed."</i> This blocks sleep distractions and boosts deep sleep recovery.`;
+            }
+            
+            return `I analyzed your screen time summary (${(state.screenTime/60).toFixed(1)} hours today).
+            To optimize your focus, I suggest running a 25-minute Pomodoro timer or practicing box breathing. Let me know if you need a customized detox plan!`;
+        }
+
+        // SOS digital overload lock function
+        const sosTrigger = document.getElementById('sosTrigger');
+        const sosOverlay = document.getElementById('sosOverlay');
+        const exitSosBtn = document.getElementById('exitSosBtn');
+        const sosBreathNode = document.getElementById('sosBreathNode');
+        
+        let sosBreathInterval = null;
+
+        sosTrigger.addEventListener('click', () => {
+            sosOverlay.style.display = 'flex';
+            
+            // start emergency breathing animation
+            sosBreathNode.style.animationPlayState = 'running';
+            let phase = 0;
+            const phases = ["Inhale", "Hold", "Exhale", "Hold"];
+            sosBreathNode.innerText = phases[phase];
+            
+            sosBreathInterval = setInterval(() => {
+                phase = (phase + 1) % 4;
+                sosBreathNode.innerText = phases[phase];
+            }, 4000);
+            
+            // Countdown timer on lock screen
+            let countdown = 10;
+            exitSosBtn.disabled = true;
+            exitSosBtn.innerText = `Lock Active (${countdown}s)`;
+            
+            const countInterval = setInterval(() => {
+                countdown--;
+                if (countdown <= 0) {
+                    clearInterval(countInterval);
+                    exitSosBtn.disabled = false;
+                    exitSosBtn.innerText = "Exit SOS Break";
+                } else {
+                    exitSosBtn.innerText = `Lock Active (${countdown}s)`;
+                }
+            }, 1000);
+            
+            showToast(`<i class="fa-solid fa-circle-exclamation"></i> Emergency digital overload mode activated`);
+        });
+
+        exitSosBtn.addEventListener('click', () => {
+            clearInterval(sosBreathInterval);
+            sosOverlay.style.display = 'none';
+            sosBreathNode.style.animationPlayState = 'paused';
+            
+            // Reset focus score slightly higher due to intervention
+            state.focusScore = Math.min(state.focusScore + 10, 100);
+            saveState();
+            renderGauges();
+            showToast(`<i class="fa-solid fa-battery-three-quarters"></i> Cognitive recharge complete (+10 Focus Score)`);
+        });
+
+        // Anonymous Community Feed Post function
+        function publishPost() {
+            const textInput = document.getElementById('anonymousPostText');
+            const content = textInput.value.trim();
+            if (!content) return;
+            
+            const feed = document.getElementById('postsFeedContainer');
+            const post = document.createElement('div');
+            post.className = 'post-card';
+            post.innerHTML = `
+                <div class="post-header">
+                    <span class="post-author"><i class="fa-solid fa-paw" style="color: var(--primary);"></i> Anonymous Warrior</span>
+                    <span class="post-time">Just now</span>
+                </div>
+                <p class="post-body">${content}</p>
+                <div class="post-actions">
+                    <button class="post-action-btn" onclick="likePost(this)"><i class="fa-regular fa-thumbs-up"></i> 0 Claps</button>
+                </div>
+            `;
+            feed.insertBefore(post, feed.firstChild);
+            textInput.value = '';
+            showToast(`<i class="fa-solid fa-paper-plane"></i> Posted update anonymously`);
+        }
+
+        function likePost(btn) {
+            let claps = parseInt(btn.innerText);
+            claps = isNaN(claps) ? 0 : claps;
+            claps++;
+            btn.innerHTML = `<i class="fa-solid fa-thumbs-up"></i> ${claps} Claps`;
+            btn.style.color = 'var(--primary)';
+        }
+
+        // Motivational Quote Carousel database
+        const quotes = [
+            { text: "Your attention is the most valuable currency you possess. Invest it mindfully.", author: "Digital Monk" },
+            { text: "Focus is a muscle, and distraction is the weight. Train wisely.", author: "Calm Mind" },
+            { text: "Disconnect to reconnect. The real world is outside the screen.", author: "Detox Mentor" },
+            { text: "Control your phone, or your phone will control you.", author: "Addiction Recovery" },
+            { text: "Simplify your digital workspace to amplify your creative focus.", author: "Wellness Coach" }
+        ];
+
+        document.getElementById('refreshQuote').addEventListener('click', () => {
+            const rand = quotes[Math.floor(Math.random() * quotes.length)];
+            const block = document.querySelector('.quote-card blockquote');
+            const cite = document.querySelector('.quote-card cite');
+            
+            block.style.opacity = 0;
+            cite.style.opacity = 0;
+            
+            setTimeout(() => {
+                block.innerHTML = `"${rand.text}"`;
+                cite.innerText = `— ${rand.author}`;
+                block.style.opacity = 1;
+                cite.style.opacity = 1;
+            }, 200);
+        });
+
+        // Initialize Application
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGauges();
+            renderAppsBreakdown();
+            renderWater();
+            renderHabits();
+            checkBadges();
+            updateTimerDisplay();
+            
+            // set chart today height dynamically based on state
+            const todayBar = document.getElementById('chartTodayBar');
+            if (todayBar) {
+                const height = Math.min((state.screenTime / 180) * 100, 110);
+                todayBar.setAttribute('height', height);
+                todayBar.setAttribute('y', 120 - height);
+            }
+        });
+    </script>
+</body>
+</html>
