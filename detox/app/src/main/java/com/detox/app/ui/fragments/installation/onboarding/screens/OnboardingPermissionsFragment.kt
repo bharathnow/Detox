@@ -354,41 +354,33 @@ class OnboardingPermissionsFragment : Fragment() {
         setPermissionIcon(hasTracker, binding.trackerAccPermIcon)
         setPermissionIcon(hasShizuku, binding.shizukuPermIcon)
 
-        // Enforce Sequence
+        // Unrestricted permission interaction
         binding.overlayPermRoot.isEnabled = !hasOverlay
         binding.overlayPermRoot.alpha = if (hasOverlay) 0.5f else 1.0f
 
-        val canDoUsage = hasOverlay
-        binding.usageStatsPermRoot.isEnabled = canDoUsage && !hasUsageStats
-        binding.usageStatsPermRoot.alpha = if (canDoUsage) (if (hasUsageStats) 0.5f else 1.0f) else 0.3f
+        binding.usageStatsPermRoot.isEnabled = !hasUsageStats
+        binding.usageStatsPermRoot.alpha = if (hasUsageStats) 0.5f else 1.0f
 
-        val canDoNotif = canDoUsage && hasUsageStats
-        binding.notifPermRoot.isEnabled = canDoNotif && !hasNotif
-        binding.notifPermRoot.alpha = if (canDoNotif) (if (hasNotif) 0.5f else 1.0f) else 0.3f
+        binding.notifPermRoot.isEnabled = !hasNotif
+        binding.notifPermRoot.alpha = if (hasNotif) 0.5f else 1.0f
 
-        val canDoDnd = canDoNotif && hasNotif
-        binding.dndPermRoot.isEnabled = canDoDnd && !hasDnd
-        binding.dndPermRoot.alpha = if (canDoDnd) (if (hasDnd) 0.5f else 1.0f) else 0.3f
+        binding.dndPermRoot.isEnabled = !hasDnd
+        binding.dndPermRoot.alpha = if (hasDnd) 0.5f else 1.0f
 
-        val canDoBlocker = canDoDnd && hasDnd
-        binding.blockerAccPermRoot.isEnabled = canDoBlocker && !hasBlocker
-        binding.blockerAccPermRoot.alpha = if (canDoBlocker) (if (hasBlocker) 0.5f else 1.0f) else 0.3f
+        binding.blockerAccPermRoot.isEnabled = !hasBlocker
+        binding.blockerAccPermRoot.alpha = if (hasBlocker) 0.5f else 1.0f
 
-        val canDoTracker = canDoBlocker && hasBlocker
-        binding.trackerAccPermRoot.isEnabled = canDoTracker && !hasTracker
-        binding.trackerAccPermRoot.alpha = if (canDoTracker) (if (hasTracker) 0.5f else 1.0f) else 0.3f
+        binding.trackerAccPermRoot.isEnabled = !hasTracker
+        binding.trackerAccPermRoot.alpha = if (hasTracker) 0.5f else 1.0f
 
-        val canDoShizuku = canDoTracker && hasTracker
-        binding.shizukuPermRoot.isEnabled = canDoShizuku && !hasShizuku
-        binding.shizukuPermRoot.alpha = if (canDoShizuku) (if (hasShizuku) 0.5f else 1.0f) else 0.3f
+        binding.shizukuPermRoot.isEnabled = !hasShizuku
+        binding.shizukuPermRoot.alpha = if (hasShizuku) 0.5f else 1.0f
 
         val allGranted = hasOverlay && hasUsageStats && hasNotif && hasDnd && hasBlocker && hasTracker
-        binding.btnAction.isEnabled = allGranted
-        if (allGranted) {
-            binding.btnAction.text = "Finish Onboarding"
-        } else {
-            binding.btnAction.text = "Enable Permissions"
-        }
+        // Always enabled so users never get stuck in onboarding!
+        binding.btnAction.isEnabled = true
+        binding.btnAction.text = if (allGranted) "Start Using Detox" else "Continue & Start Detox"
+
     }
 
     private fun setPermissionIcon(isEnabled: Boolean, icon: ImageView) {

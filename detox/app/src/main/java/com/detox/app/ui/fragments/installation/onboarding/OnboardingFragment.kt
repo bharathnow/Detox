@@ -49,7 +49,8 @@ class OnboardingFragment : Fragment() {
         }
         val pagerAdapter = OnboardingPagerAdapter(this)
         binding.viewPager.adapter = pagerAdapter
-        binding.viewPager.isUserInputEnabled = false // disable swipe, MUST click buttons
+        binding.viewPager.isUserInputEnabled = true // Allow fast swiping through onboarding slides
+
     }
 
     fun goToNextPage() {
